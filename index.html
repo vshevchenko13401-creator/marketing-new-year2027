@@ -109,7 +109,7 @@
     <button class="btn" onclick="saveWall()">Прикрепить на доску 📌</button><div class="msg" id="wallMsg"></div>
     <div class="cork-board"><div class="sticker-wall" id="wallList"></div><div id="wallStatus"></div></div>
   </section>
-  <footer style="text-align:center;margin-top:56px;font-size:.82rem;opacity:.55">Сделано с любовью для змеек отдела маркетинга 🎄</footer>
+  <footer style="text-align:center;margin-top:56px;font-size:.82rem;opacity:.55">Сделано с любовью для отдела маркетинга 🎄</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -144,4 +144,9 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;',
 document.addEventListener('DOMContentLoaded', () => {
   try { renderCats(); } catch(e) {}
   try { renderCapsule(); renderAnon(); renderWall(); tick(); } catch(e) {}
-  if (onlineWall){ supabase.channel('wall-live').on('postgres_changes', { event
+  if (onlineWall){ supabase.channel('wall-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wall' }, () => renderWall()).subscribe(); }
+});
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
