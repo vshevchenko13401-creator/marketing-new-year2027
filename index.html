@@ -18,6 +18,15 @@
   h1 { font-size: clamp(2rem, 5vw, 3.4rem); background: linear-gradient(135deg, #d96b8f, #c9a7e8, #7fc9b0); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .5px; line-height: 1.15; margin-bottom: 16px; }
   header p { font-size: 1.12rem; opacity: .85; max-width: 600px; margin: 0 auto; line-height: 1.5; }
   header p strong { color: var(--accent); }
+  
+  /* --- СТИЛИ ДЛЯ СНЕЖИНОК --- */
+  #snow { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+  .snowflake { position: absolute; top: -10vh; color: #fff; text-shadow: 0 0 5px rgba(200, 220, 255, 0.8); animation: fall linear infinite; }
+  @keyframes fall {
+    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+    100% { transform: translateY(110vh) translateX(var(--sway)) rotate(360deg); }
+  }
+
   .cats-row { display: flex; justify-content: center; align-items: flex-end; gap: 18px; margin: 18px 0 10px; flex-wrap: wrap; }
   .cat-svg { width: 78px; height: 96px; overflow: visible; animation: bob 2.6s infinite ease-in-out; }
   .cat-svg:nth-child(2){ animation-delay:.25s } .cat-svg:nth-child(3){ animation-delay:.5s } .cat-svg:nth-child(4){ animation-delay:.75s } .cat-svg:nth-child(5){ animation-delay:1s }
@@ -54,6 +63,9 @@
 </style>
 </head>
 <body>
+<!-- Контейнер для снежинок -->
+<div id="snow"></div>
+
 <div class="bg-deco"><div class="tinsel"></div><div class="tinsel bottom"></div><span class="star" style="top:12%;left:8%">✦</span><span class="star" style="top:22%;right:12%;animation-delay:1s">✧</span><span class="star" style="top:45%;left:5%;animation-delay:.5s">✦</span><span class="star" style="top:60%;right:7%;animation-delay:1.5s">✧</span><span class="star" style="top:78%;left:14%;animation-delay:.8s">✦</span><span class="star" style="top:88%;right:18%;animation-delay:2s">✧</span></div>
 <div class="wrap">
   <header>
@@ -113,33 +125,154 @@
   <footer style="text-align:center;margin-top:56px;font-size:.82rem;opacity:.55">Сделано с любовью для отдела маркетинга 🎄</footer>
 </div>
 
-<script>
-const SUPABASE_URL = "https://iwjrnygargtdjwyavyqy.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3anJueWdhcmd0ZGp3eWF2eXF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTUyMjYsImV4cCI6MjExMjI5MTIyNn0.WLRp1Ngzbgd5dWZ8Lwk6XjJ2K8Re49YBWWaHd6zZ9uY";
-const CAPSULE_OPEN = new Date('2027-12-20T00:00:00');
-const ANON_OPEN = new Date('2026-12-25T00:00:00');
-const $ = id => document.getElementById(id);
-const store = { get(k){ try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} }, set(k,v){ localStorage.setItem(k, JSON.stringify(v)) } };
-let supabase = null; let onlineWall = false;
-try { if (SUPABASE_URL.startsWith('https') && SUPABASE_KEY.length > 40) { supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); onlineWall = true; } } catch(e){}
-
-function renderTimer(el, target){ const diff = target - new Date(); if (diff <= 0){ el.innerHTML = '<span class="badge open">✨ Уже открыто!</span>'; return; } const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), m = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1000); el.innerHTML = `<div class="unit"><div class="num">${d}</div><div class="lbl">дней</div></div><div class="unit"><div class="num">${h}</div><div class="lbl">часов</div></div><div class="unit"><div class="num">${m}</div><div class="lbl">минут</div></div><div class="unit"><div class="num">${s}</div><div class="lbl">секунд</div></div>`; }
-function tick(){ renderTimer($('capsuleTimer'), CAPSULE_OPEN); renderTimer($('anonTimer'), ANON_OPEN); renderCapsule(); renderAnon(); }
-function showMsg(el, text, ok=true){ el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); setTimeout(()=>{ el.className = 'msg'; }, 4000); }
-function saveCapsule(){ const wish = $('capWish').value.trim(), goals = $('capGoals').value.trim(); if (!wish){ showMsg($('capMsg'), 'Напиши хоть пару слов 💭', false); return; } store.set('capsule', { wish, goals, createdAt: Date.now() }); showMsg($('capMsg'), 'Капсула запечатана! 🔐'); renderCapsule(); }
-function renderCapsule(){ const cap = store.get('capsule'), isOpen = new Date() >= CAPSULE_OPEN; if (!cap){ $('capsuleForm').style.display='block'; $('capsuleSealed').style.display='none'; $('capsuleOpen').style.display='none'; return; } if (isOpen){ $('capsuleForm').style.display='none'; $('capsuleSealed').style.display='none'; const box = $('capsuleOpen'); box.style.display='block'; box.innerHTML = `<div class="wish-item"><strong>💌 Твоё пожелание:</strong><br>${escapeHtml(cap.wish)}<br>${cap.goals ? `🎯 Цели: ${escapeHtml(cap.goals)}` : ''}</div>`; } else { $('capsuleForm').style.display='none'; $('capsuleSealed').style.display='block'; $('capsuleOpen').style.display='none'; } }
-function saveAnon(){ const to = $('anonTo').value, text = $('anonText').value.trim(); if (!to || !text){ showMsg($('anonMsg'), 'Заполни все поля!', false); return; } const list = store.get('anonWishes') || []; list.push({ to, text, createdAt: Date.now() }); store.set('anonWishes', list); showMsg($('anonMsg'), 'Отправлено анонимно 🕊️'); renderAnon(); }
-function renderAnon(){ const isOpen = new Date() >= ANON_OPEN, list = (store.get('anonWishes') || []).filter(w => w.to); if (isOpen && list.length){ $('anonSent').style.display='none'; const box = $('anonOpen'); box.style.display='block'; const byTo = {}; list.forEach(w => { (byTo[w.to] = byTo[w.to] || []).push(w); }); box.innerHTML = Object.entries(byTo).map(([to, items]) => `<div class="wish-item"><strong>Для ${escapeHtml(to)}</strong><br>${items.map(w => escapeHtml(w.text)).join('<br><br>')}</div>`).join(''); } else if (list.length){ $('anonSent').style.display='block'; $('anonOpen').style.display='none'; } else { $('anonSent').style.display='none'; $('anonOpen').style.display='none'; } }
-async function saveWall(){ const from = $('wallFrom').value.trim() || 'Анонимная маркетологиня', text = $('wallText').value.trim(); if (!text){ showMsg($('wallMsg'), 'Напиши пожелание ✨', false); return; } if (onlineWall){ const { error } = await supabase.from('wall').insert({ from_name: from, text }); if (error){ showMsg($('wallMsg'), 'Ошибка: ' + error.message, false); return; } } else { const list = store.get('wall') || []; list.push({ from, text, createdAt: Date.now() }); store.set('wall', list); } $('wallText').value = ''; $('wallFrom').value = ''; showMsg($('wallMsg'), 'Прикреплено! 📌'); await renderWall(); }
-async function renderWall(){ let list = []; if (onlineWall){ const { data } = await supabase.from('wall').select('*').order('created_at', { ascending: false }); if (data) list = data.map(r => ({ from: r.from_name, text: r.text })); } else { list = (store.get('wall') || []).slice().reverse(); } const wall = $('wallList'); wall.innerHTML = list.length ? list.map((w) => `<div class="sticker" style="--rot:${(Math.random() * 6 - 3).toFixed(1)}deg">${escapeHtml(w.text)}<span class="from">— ${escapeHtml(w.from)}</span></div>`).join('') : '<div style="color:#fff;text-align:center;padding:20px">Пока пусто. Стань первой! 🌟</div>'; $('wallStatus').innerHTML = onlineWall ? '' : `<div style="font-size:.8rem;color:#fff;margin-top:10px">⚠️ Локальный режим (видно только вам)</div>`; }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-document.addEventListener('DOMContentLoaded', () => {
-  renderCapsule(); renderAnon(); renderWall(); tick();
-  if (onlineWall){ supabase.channel('wall-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wall' }, () => renderWall()).subscribe(); }
-});
-setInterval(tick, 1000);
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ВСТАВЬ СВОИ КЛЮЧИ СЮДА (без /rest/v1/ в конце ссылки):
+  const SUPABASE_URL = "ВСТАВЬ_СЮДА_PROJECT_URL";
+  const SUPABASE_KEY = "ВСТАВЬ_СЮДА_ANON_KEY";
+
+  const CAPSULE_OPEN = new Date('2027-12-20T00:00:00');
+  const ANON_OPEN = new Date('2026-12-25T00:00:00');
+  const $ = id => document.getElementById(id);
+  
+  const store = { 
+    get(k){ try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} }, 
+    set(k,v){ localStorage.setItem(k, JSON.stringify(v)) } 
+  };
+
+  let supabase = null; 
+  let onlineWall = false;
+  
+  try { 
+    if (SUPABASE_URL.startsWith('https') && SUPABASE_KEY.length > 40) { 
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); 
+      onlineWall = true; 
+    } 
+  } catch(e){ console.log('Supabase не подключен:', e); }
+
+  /* --- ГЕНЕРАТОР СНЕЖИНОК --- */
+  function createSnow() {
+    const snowContainer = document.getElementById('snow');
+    const count = 40; // Количество снежинок
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      const symbols = ['❅', '❆', '❄', '•'];
+      flake.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+      
+      flake.style.left = Math.random() * 100 + 'vw';
+      
+      const size = Math.random() * 1.2 + 0.5; 
+      flake.style.fontSize = size + 'rem';
+      flake.style.opacity = Math.random() * 0.6 + 0.3; 
+      
+      const duration = Math.random() * 6 + 6; 
+      flake.style.animationDuration = duration + 's';
+      flake.style.animationDelay = -(Math.random() * duration) + 's';
+      
+      // Разброс покачивания (от -15vw до 15vw)
+      const sway = (Math.random() * 30 - 15) + 'vw';
+      flake.style.setProperty('--sway', sway);
+      
+      snowContainer.appendChild(flake);
+    }
+  }
+
+  function renderTimer(el, target){ 
+    const diff = target - new Date(); 
+    if (diff <= 0){ el.innerHTML = '<span class="badge open">✨ Уже открыто!</span>'; return; } 
+    const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), m = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1000); 
+    el.innerHTML = `<div class="unit"><div class="num">${d}</div><div class="lbl">дней</div></div><div class="unit"><div class="num">${h}</div><div class="lbl">часов</div></div><div class="unit"><div class="num">${m}</div><div class="lbl">минут</div></div><div class="unit"><div class="num">${s}</div><div class="lbl">секунд</div></div>`; 
+  }
+  
+  function tick(){ 
+    if($('capsuleTimer')) renderTimer($('capsuleTimer'), CAPSULE_OPEN); 
+    if($('anonTimer')) renderTimer($('anonTimer'), ANON_OPEN); 
+    renderCapsule(); 
+    renderAnon(); 
+  }
+  
+  function showMsg(el, text, ok=true){ 
+    el.textContent = text; 
+    el.className = 'msg ' + (ok ? 'ok' : 'err'); 
+    setTimeout(()=>{ el.className = 'msg'; }, 4000); 
+  }
+  
+  function saveCapsule(){ 
+    const wish = $('capWish').value.trim(), goals = $('capGoals').value.trim(); 
+    if (!wish){ showMsg($('capMsg'), 'Напиши хоть пару слов 💭', false); return; } 
+    store.set('capsule', { wish, goals, createdAt: Date.now() }); 
+    showMsg($('capMsg'), 'Капсула запечатана! 🔐'); 
+    renderCapsule(); 
+  }
+  
+  function renderCapsule(){ 
+    if(!$('capsuleForm')) return;
+    const cap = store.get('capsule'), isOpen = new Date() >= CAPSULE_OPEN; 
+    if (!cap){ $('capsuleForm').style.display='block'; $('capsuleSealed').style.display='none'; $('capsuleOpen').style.display='none'; return; } 
+    if (isOpen){ $('capsuleForm').style.display='none'; $('capsuleSealed').style.display='none'; const box = $('capsuleOpen'); box.style.display='block'; box.innerHTML = `<div class="wish-item"><strong>💌 Твоё пожелание:</strong><br>${escapeHtml(cap.wish)}<br>${cap.goals ? `🎯 Цели: ${escapeHtml(cap.goals)}` : ''}</div>`; } 
+    else { $('capsuleForm').style.display='none'; $('capsuleSealed').style.display='block'; $('capsuleOpen').style.display='none'; } 
+  }
+  
+  function saveAnon(){ 
+    const to = $('anonTo').value, text = $('anonText').value.trim(); 
+    if (!to || !text){ showMsg($('anonMsg'), 'Заполни все поля!', false); return; } 
+    const list = store.get('anonWishes') || []; 
+    list.push({ to, text, createdAt: Date.now() }); 
+    store.set('anonWishes', list); 
+    showMsg($('anonMsg'), 'Отправлено анонимно 🕊️'); 
+    renderAnon(); 
+  }
+  
+  function renderAnon(){ 
+    if(!$('anonOpen')) return;
+    const isOpen = new Date() >= ANON_OPEN, list = (store.get('anonWishes') || []).filter(w => w.to); 
+    if (isOpen && list.length){ $('anonSent').style.display='none'; const box = $('anonOpen'); box.style.display='block'; const byTo = {}; list.forEach(w => { (byTo[w.to] = byTo[w.to] || []).push(w); }); box.innerHTML = Object.entries(byTo).map(([to, items]) => `<div class="wish-item"><strong>Для ${escapeHtml(to)}</strong><br>${items.map(w => escapeHtml(w.text)).join('<br><br>')}</div>`).join(''); } 
+    else if (list.length){ $('anonSent').style.display='block'; $('anonOpen').style.display='none'; } 
+    else { $('anonSent').style.display='none'; $('anonOpen').style.display='none'; } 
+  }
+  
+  async function saveWall(){ 
+    const from = $('wallFrom').value.trim() || 'Анонимная маркетологиня', text = $('wallText').value.trim(); 
+    if (!text){ showMsg($('wallMsg'), 'Напиши пожелание ✨', false); return; } 
+    if (onlineWall){ 
+      const { error } = await supabase.from('wall').insert({ from_name: from, text }); 
+      if (error){ showMsg($('wallMsg'), 'Ошибка: ' + error.message, false); return; } 
+    } else { 
+      const list = store.get('wall') || []; list.push({ from, text, createdAt: Date.now() }); store.set('wall', list); 
+    } 
+    $('wallText').value = ''; $('wallFrom').value = ''; showMsg($('wallMsg'), 'Прикреплено! 📌'); await renderWall(); 
+  }
+  
+  async function renderWall(){ 
+    if(!$('wallList')) return;
+    let list = []; 
+    if (onlineWall){ 
+      const { data } = await supabase.from('wall').select('*').order('created_at', { ascending: false }); 
+      if (data) list = data.map(r => ({ from: r.from_name, text: r.text })); 
+    } else { 
+      list = (store.get('wall') || []).slice().reverse(); 
+    } 
+    const wall = $('wallList'); 
+    wall.innerHTML = list.length ? list.map((w) => `<div class="sticker" style="--rot:${(Math.random() * 6 - 3).toFixed(1)}deg">${escapeHtml(w.text)}<span class="from">— ${escapeHtml(w.from)}</span></div>`).join('') : '<div style="color:#fff;text-align:center;padding:20px">Пока пусто. Стань первой! 🌟</div>'; 
+    $('wallStatus').innerHTML = onlineWall ? '' : `<div style="font-size:.8rem;color:#fff;margin-top:10px">⚠️ Локальный режим (видно только вам)</div>`; 
+  }
+  
+  function escapeHtml(s){ 
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); 
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    createSnow(); // Запускаем снегопад
+    renderCapsule(); 
+    renderAnon(); 
+    renderWall(); 
+    tick();
+    if (onlineWall){ 
+      supabase.channel('wall-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wall' }, () => renderWall()).subscribe(); 
+    }
+  });
+  setInterval(tick, 1000);
+</script>
 </body>
 </html>
