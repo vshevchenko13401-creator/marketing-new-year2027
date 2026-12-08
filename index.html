@@ -4,266 +4,589 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Новогоднее царство маркетологинь</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-  :root { --pink: #f7c6d9; --mint: #b8e6d9; --gold: #e8c97a; --text: #4a3f55; --accent: #d96b8f; }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(160deg, #fff5f9 0%, #f0f9f5 40%, #fff9f0 100%); color: var(--text); min-height: 100vh; overflow-x: hidden; }
-  .bg-deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-  .star { position: absolute; color: var(--gold); font-size: 1.4rem; opacity: 0.7; animation: twinkle 3s infinite; }
-  @keyframes twinkle { 0%,100%{opacity:.3; transform:scale(.8)} 50%{opacity:.9; transform:scale(1.1)} }
-  .tinsel { position: absolute; top: 0; left: 0; right: 0; height: 18px; background: repeating-linear-gradient(90deg, #f7c6d9 0 14px, #e8c97a 14px 28px, #b8e6d9 28px 42px, #c9a7e8 42px 56px); opacity: .55; border-radius: 0 0 12px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-  .tinsel.bottom { top: auto; bottom: 0; border-radius: 12px 12px 0 0; box-shadow: 0 -2px 8px rgba(0,0,0,.06); }
-  .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 60px 24px 80px; }
-  header { text-align: center; margin-bottom: 48px; }
-  h1 { font-size: clamp(2rem, 5vw, 3.4rem); background: linear-gradient(135deg, #d96b8f, #c9a7e8, #7fc9b0); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .5px; line-height: 1.15; margin-bottom: 16px; }
-  header p { font-size: 1.12rem; opacity: .85; max-width: 600px; margin: 0 auto; line-height: 1.5; }
-  header p strong { color: var(--accent); }
-  
-  /* Снежинки */
-  #snow { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
-  .snowflake { position: absolute; top: -10vh; color: #fff; text-shadow: 0 0 5px rgba(200, 220, 255, 0.8); animation: fall linear infinite; }
-  @keyframes fall {
-    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); }
-    100% { transform: translateY(110vh) translateX(var(--sway)) rotate(360deg); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #e63946;
+    --red-dark: #c1121f;
+    --green: #2a9d8f;
+    --green-dark: #21867a;
+    --ink: #2b2d42;
   }
 
-  .cats-row { display: flex; justify-content: center; align-items: flex-end; gap: 18px; margin: 18px 0 10px; flex-wrap: wrap; }
-  .cat-svg { width: 78px; height: 96px; overflow: visible; animation: bob 2.6s infinite ease-in-out; }
-  .cat-svg:nth-child(2){ animation-delay:.25s } .cat-svg:nth-child(3){ animation-delay:.5s } .cat-svg:nth-child(4){ animation-delay:.75s } .cat-svg:nth-child(5){ animation-delay:1s }
-  @keyframes bob { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-6px) rotate(-3deg)} }
-  .cat-svg .tail { transform-origin: 70% 85%; animation: tailwag 1.8s infinite ease-in-out; }
-  @keyframes tailwag { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(14deg)} }
-  .santa { display: block; margin: 18px auto 4px; width: 120px; height: 130px; }
-  .santa .arm-wave { transform-origin: 62% 42%; animation: wave 1.6s infinite ease-in-out; }
-  @keyframes wave { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(22deg)} }
-  .santa .body-bob { transform-origin: center bottom; animation: santaBob 2.4s infinite ease-in-out; }
-  @keyframes santaBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
-  .grid { display: grid; gap: 28px; }
-  @media(min-width:900px){ .grid.two { grid-template-columns: 1fr 1fr; } }
-  .card { background: rgba(255,255,255,.72); backdrop-filter: blur(10px); border: 1.5px solid rgba(217,107,143,.18); border-radius: 24px; padding: 30px; box-shadow: 0 12px 36px rgba(200,160,180,.14); position: relative; overflow: hidden; }
-  .card h2 { font-size: 1.45rem; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
-  .card .sub { font-size: .9rem; opacity: .7; margin-bottom: 18px; }
-  .badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; background: var(--mint); color: #2f6b58; }
-  .badge.locked { background: #ffe1ea; color: #b8496b; }
-  textarea, input[type=text], select { width: 100%; border: 1.5px solid rgba(217,107,143,.25); border-radius: 14px; padding: 12px 14px; font: inherit; font-size: .95rem; background: rgba(255,255,255,.85); color: var(--text); resize: vertical; outline: none; transition: border-color .2s; margin-bottom: 10px; }
-  label { display: block; font-size: .85rem; font-weight: 600; margin: 14px 0 6px; opacity: .85; }
-  .btn { border: none; cursor: pointer; font: inherit; font-weight: 700; padding: 13px 26px; border-radius: 30px; margin-top: 16px; background: linear-gradient(135deg, #f7a8c4, #e8c97a); color: #5a3d4d; box-shadow: 0 6px 18px rgba(217,107,143,.28); }
-  .timer { display: flex; gap: 10px; margin: 10px 0 4px; flex-wrap: wrap; }
-  .timer .unit { background: rgba(255,255,255,.9); border-radius: 12px; padding: 8px 12px; text-align: center; min-width: 58px; border: 1px solid rgba(232,201,122,.4); }
-  .timer .num { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
-  .timer .lbl { font-size: .65rem; text-transform: uppercase; letter-spacing: .5px; opacity: .6; }
-  .msg { font-size: .88rem; margin-top: 12px; padding: 10px 14px; border-radius: 12px; display: none; }
-  .msg.ok { display: block; background: #e3f7ec; color: #2f7b58; }
-  .cork-board { margin-top: 20px; padding: 26px 22px; border-radius: 18px; background: radial-gradient(circle at 20% 30%, rgba(180,140,90,.35) 0 3px, transparent 4px), radial-gradient(circle at 70% 60%, rgba(160,120,70,.35) 0 3px, transparent 4px), linear-gradient(145deg, #d4ac78, #c9a06a 55%, #bd9259); box-shadow: inset 0 0 40px rgba(120,80,40,.35); border: 8px solid #a67c4e; min-height: 160px; }
-  .sticker-wall { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-  .sticker { position: relative; background: linear-gradient(150deg, #fffdf7, #fff2f7); border-radius: 4px 4px 6px 6px; padding: 18px 14px 14px; font-size: .9rem; line-height: 1.45; box-shadow: 2px 4px 12px rgba(80,50,20,.28); transform: rotate(var(--rot, -2deg)); }
-  .sticker::before { content: ""; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9ec0, #d96b8f 55%, #a83f60); box-shadow: 0 3px 6px rgba(120,40,70,.5); }
-  .sticker .from { display: block; margin-top: 8px; font-size: .74rem; opacity: .55; font-style: italic; text-align: right; }
-  .wish-item { background: rgba(255,255,255,.85); border-radius: 14px; padding: 14px 16px; margin-top: 12px; border: 1px dashed rgba(217,107,143,.35); font-size: .92rem; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Comfortaa', 'Segoe UI', system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #e8f4ff 0%, #f3efff 35%, #fff2f6 70%, #f4fbff 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ================= СНЕЖИНКИ ================= */
+  #snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -8vh;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(120, 180, 255, .9), 0 0 16px rgba(180, 210, 255, .6);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+    user-select: none;
+  }
+  @keyframes fall {
+    0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    100% { transform: translate3d(var(--drift, 40px), 112vh, 0) rotate(400deg); opacity: .85; }
+  }
+
+  /* ================= ШАПКА ================= */
+  header {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 46px 18px 6px;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--green);
+    background: rgba(42, 157, 143, .1);
+    border: 1px solid rgba(42, 157, 143, .25);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 5.2vw, 54px);
+    font-weight: 700;
+    line-height: 1.12;
+    background: linear-gradient(100deg, #d62839 0%, #e76f51 40%, #2a9d8f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 14px rgba(214, 40, 57, .18));
+    letter-spacing: -.5px;
+  }
+  .subtitle {
+    margin-top: 14px;
+    font-size: clamp(13px, 2vw, 16px);
+    color: #6b7194;
+  }
+
+  /* ================= КОТИКИ ================= */
+  .cats {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 26px auto 0;
+    max-width: 720px;
+  }
+  .cat {
+    width: clamp(52px, 8vw, 78px);
+    animation: bob 3.2s ease-in-out infinite;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 6px 8px rgba(120, 150, 200, .22));
+  }
+  .cat svg { display: block; width: 100%; height: auto; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+    50%      { transform: translateY(-9px) rotate(2.5deg); }
+  }
+
+  /* ================= КОНТЕНТ ================= */
+  main { position: relative; z-index: 2; max-width: 1020px; margin: 30px auto 70px; padding: 0 16px; }
+
+  .card {
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 26px;
+    padding: clamp(20px, 4vw, 34px);
+    box-shadow: 0 22px 54px rgba(90, 120, 180, .16);
+  }
+
+  h2 {
+    font-size: clamp(20px, 3vw, 27px);
+    color: var(--red-dark);
+    margin-bottom: 10px;
+  }
+  .lead {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #5f6685;
+    margin-bottom: 22px;
+  }
+  .lead b { color: var(--green-dark); }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7b81a3;
+    margin: 0 0 8px 4px;
+    letter-spacing: .02em;
+  }
+  .hint { font-weight: 400; color: #9aa0bd; font-size: 12px; }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid #e6ecf8;
+    border-radius: 16px;
+    padding: 14px 16px;
+    outline: none;
+    resize: vertical;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 4px rgba(230, 57, 70, .1);
+  }
+  textarea { margin-bottom: 16px; min-height: 90px; }
+  input[type="text"] { margin-bottom: 18px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    padding: 15px 30px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    box-shadow: 0 12px 26px rgba(230, 57, 70, .34);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(230, 57, 70, .44); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .65; cursor: wait; transform: none; }
+
+  .shake { animation: shake .42s cubic-bezier(.36, .07, .19, .97); }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60% { transform: translateX(7px); }
+  }
+
+  /* ================= ПРОБКОВАЯ ДОСКА ================= */
+  .cork {
+    position: relative;
+    margin-top: 26px;
+    min-height: 400px;
+    padding: 48px 26px 34px;
+    border-radius: 14px;
+    border: 16px solid #8b5e34;
+    background-color: #c99b68;
+    background-image:
+      radial-gradient(circle at 18% 24%, rgba(110, 70, 30, .28) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 72% 62%, rgba(110, 70, 30, .22) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 41% 81%, rgba(110, 70, 30, .22) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 87% 17%, rgba(110, 70, 30, .2) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 8% 68%, rgba(255, 240, 210, .35) 1.4px, transparent 2px),
+      radial-gradient(circle at 55% 12%, rgba(255, 240, 210, .3) 1.4px, transparent 2px);
+    background-size: 38px 38px, 54px 54px, 46px 46px, 62px 62px, 44px 44px, 58px 58px;
+    box-shadow:
+      inset 0 0 60px rgba(80, 48, 16, .45),
+      0 24px 48px rgba(90, 60, 30, .28);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 30px 24px;
+  }
+
+  .sticker {
+    position: relative;
+    width: 212px;
+    min-height: 148px;
+    padding: 30px 16px 14px;
+    border-radius: 3px;
+    transform: rotate(var(--r, 0deg));
+    box-shadow: 3px 7px 16px rgba(55, 28, 8, .38), inset 0 0 0 1px rgba(0, 0, 0, .04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform .22s cubic-bezier(.2, 1.4, .5, 1), box-shadow .22s ease;
+    animation: stickIn .45s cubic-bezier(.2, 1.7, .5, 1);
+    word-break: break-word;
+  }
+  @keyframes stickIn {
+    from { opacity: 0; transform: rotate(var(--r)) scale(.6); }
+    to   { opacity: 1; transform: rotate(var(--r)) scale(1); }
+  }
+  .sticker:hover {
+    transform: rotate(0deg) scale(1.05);
+    box-shadow: 7px 14px 28px rgba(55, 28, 8, .45);
+    z-index: 6;
+  }
+
+  .pin {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    margin-left: -12px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 28%, #ff9b9b 0%, #e63946 45%, #a4161a 78%, #6d0d10 100%);
+    box-shadow:
+      0 5px 8px rgba(0, 0, 0, .45),
+      inset -2px -3px 5px rgba(0, 0, 0, .35),
+      inset 2px 2px 4px rgba(255, 255, 255, .35);
+  }
+  .pin::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .9);
+    filter: blur(1px);
+  }
+  .pin::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    margin-left: -2px;
+    width: 4px;
+    height: 9px;
+    border-radius: 0 0 2px 2px;
+    background: linear-gradient(180deg, #8a8a8a, #4a4a4a);
+  }
+
+  .sticker-text {
+    font-family: 'Caveat', 'Segoe Script', cursive;
+    font-size: 21px;
+    line-height: 1.22;
+    color: #33302b;
+    white-space: pre-wrap;
+    flex: 1;
+  }
+  .sticker-name {
+    margin-top: 10px;
+    text-align: right;
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    font-weight: 700;
+    color: #6d6455;
+    opacity: .85;
+  }
+
+  .empty-note { font-size: 14px; color: #f6e6cf; text-align: center; padding: 16px; }
+
+  /* ================= TOAST ================= */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translate(-50%, 24px);
+    background: #2b2d42;
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 14px 26px;
+    border-radius: 999px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .28s ease, transform .28s ease;
+    z-index: 200;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.ok { background: linear-gradient(135deg, var(--green), var(--green-dark)); }
+  .toast.warn { background: linear-gradient(135deg, #e76f51, #c1121f); }
+
+  @media (max-width: 560px) {
+    .sticker { width: 100%; max-width: 260px; }
+    .cork { padding: 42px 14px 24px; border-width: 12px; }
+    .btn { width: 100%; }
+  }
 </style>
 </head>
 <body>
+
 <div id="snow"></div>
-<div class="bg-deco"><div class="tinsel"></div><div class="tinsel bottom"></div><span class="star" style="top:12%;left:8%">✦</span><span class="star" style="top:22%;right:12%;animation-delay:1s">✧</span><span class="star" style="top:45%;left:5%;animation-delay:.5s">✦</span><span class="star" style="top:60%;right:7%;animation-delay:1.5s">✧</span><span class="star" style="top:78%;left:14%;animation-delay:.8s">✦</span><span class="star" style="top:88%;right:18%;animation-delay:2s">✧</span></div>
-<div class="wrap">
-  <header>
-    <div class="cats-row">
-      <svg class="cat-svg" viewBox="0 0 100 120"><path class="tail" d="M78 95 Q92 85 88 70" stroke="#f0a868" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="92" rx="30" ry="22" fill="#f0a868"/><ellipse cx="50" cy="98" rx="16" ry="13" fill="#fff3e0" opacity=".9"/><ellipse cx="38" cy="110" rx="8" ry="5" fill="#f0a868"/><ellipse cx="62" cy="110" rx="8" ry="5" fill="#f0a868"/><circle cx="50" cy="58" r="26" fill="#f0a868"/><path d="M28 42 L24 20 L44 34 Z" fill="#f0a868"/><path d="M72 42 L76 20 L56 34 Z" fill="#f0a868"/><path d="M30 38 L28 26 L40 34 Z" fill="#f8b6c6"/><path d="M70 38 L72 26 L60 34 Z" fill="#f8b6c6"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#fff3e0" opacity=".6"/><ellipse cx="41" cy="56" rx="4" ry="5" fill="#2f2433"/><ellipse cx="59" cy="56" rx="4" ry="5" fill="#2f2433"/><circle cx="42.5" cy="54" r="1.5" fill="#fff"/><circle cx="60.5" cy="54" r="1.5" fill="#fff"/><path d="M47 63 L53 63 L50 67 Z" fill="#e8788f"/><path d="M50 67 Q47 71 44 69 M50 67 Q53 71 56 69" stroke="#2f2433" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M26 42 Q50 10 74 42 Q62 36 50 37 Q38 36 26 42 Z" fill="#d0342c"/><rect x="24" y="38" width="52" height="9" rx="4.5" fill="#fff"/><circle cx="76" cy="16" r="7" fill="#fff"/></svg>
-      <svg class="cat-svg" viewBox="0 0 100 120"><path class="tail" d="M78 95 Q92 85 88 70" stroke="#9aa8b8" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="92" rx="30" ry="22" fill="#9aa8b8"/><ellipse cx="50" cy="98" rx="16" ry="13" fill="#eef3f8" opacity=".9"/><ellipse cx="38" cy="110" rx="8" ry="5" fill="#9aa8b8"/><ellipse cx="62" cy="110" rx="8" ry="5" fill="#9aa8b8"/><circle cx="50" cy="58" r="26" fill="#9aa8b8"/><path d="M28 42 L24 20 L44 34 Z" fill="#9aa8b8"/><path d="M72 42 L76 20 L56 34 Z" fill="#9aa8b8"/><path d="M30 38 L28 26 L40 34 Z" fill="#f8b6c6"/><path d="M70 38 L72 26 L60 34 Z" fill="#f8b6c6"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#eef3f8" opacity=".6"/><ellipse cx="41" cy="56" rx="4" ry="5" fill="#2f2433"/><ellipse cx="59" cy="56" rx="4" ry="5" fill="#2f2433"/><circle cx="42.5" cy="54" r="1.5" fill="#fff"/><circle cx="60.5" cy="54" r="1.5" fill="#fff"/><path d="M47 63 L53 63 L50 67 Z" fill="#e8788f"/><path d="M50 67 Q47 71 44 69 M50 67 Q53 71 56 69" stroke="#2f2433" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M26 42 Q50 10 74 42 Q62 36 50 37 Q38 36 26 42 Z" fill="#d0342c"/><rect x="24" y="38" width="52" height="9" rx="4.5" fill="#fff"/><circle cx="76" cy="16" r="7" fill="#fff"/></svg>
-      <svg class="cat-svg" viewBox="0 0 100 120"><path class="tail" d="M78 95 Q92 85 88 70" stroke="#c9a06a" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="92" rx="30" ry="22" fill="#c9a06a"/><ellipse cx="50" cy="98" rx="16" ry="13" fill="#fff3e0" opacity=".9"/><ellipse cx="38" cy="110" rx="8" ry="5" fill="#c9a06a"/><ellipse cx="62" cy="110" rx="8" ry="5" fill="#c9a06a"/><circle cx="50" cy="58" r="26" fill="#c9a06a"/><path d="M28 42 L24 20 L44 34 Z" fill="#c9a06a"/><path d="M72 42 L76 20 L56 34 Z" fill="#c9a06a"/><path d="M30 38 L28 26 L40 34 Z" fill="#f8b6c6"/><path d="M70 38 L72 26 L60 34 Z" fill="#f8b6c6"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#fff3e0" opacity=".6"/><ellipse cx="41" cy="56" rx="4" ry="5" fill="#2f2433"/><ellipse cx="59" cy="56" rx="4" ry="5" fill="#2f2433"/><circle cx="42.5" cy="54" r="1.5" fill="#fff"/><circle cx="60.5" cy="54" r="1.5" fill="#fff"/><path d="M47 63 L53 63 L50 67 Z" fill="#e8788f"/><path d="M50 67 Q47 71 44 69 M50 67 Q53 71 56 69" stroke="#2f2433" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M26 42 Q50 10 74 42 Q62 36 50 37 Q38 36 26 42 Z" fill="#d0342c"/><rect x="24" y="38" width="52" height="9" rx="4.5" fill="#fff"/><circle cx="76" cy="16" r="7" fill="#fff"/></svg>
-      <svg class="cat-svg" viewBox="0 0 100 120"><path class="tail" d="M78 95 Q92 85 88 70" stroke="#8a7a9a" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="92" rx="30" ry="22" fill="#8a7a9a"/><ellipse cx="50" cy="98" rx="16" ry="13" fill="#f0e8f5" opacity=".9"/><ellipse cx="38" cy="110" rx="8" ry="5" fill="#8a7a9a"/><ellipse cx="62" cy="110" rx="8" ry="5" fill="#8a7a9a"/><circle cx="50" cy="58" r="26" fill="#8a7a9a"/><path d="M28 42 L24 20 L44 34 Z" fill="#8a7a9a"/><path d="M72 42 L76 20 L56 34 Z" fill="#8a7a9a"/><path d="M30 38 L28 26 L40 34 Z" fill="#f8b6c6"/><path d="M70 38 L72 26 L60 34 Z" fill="#f8b6c6"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#f0e8f5" opacity=".6"/><ellipse cx="41" cy="56" rx="4" ry="5" fill="#2f2433"/><ellipse cx="59" cy="56" rx="4" ry="5" fill="#2f2433"/><circle cx="42.5" cy="54" r="1.5" fill="#fff"/><circle cx="60.5" cy="54" r="1.5" fill="#fff"/><path d="M47 63 L53 63 L50 67 Z" fill="#e8788f"/><path d="M50 67 Q47 71 44 69 M50 67 Q53 71 56 69" stroke="#2f2433" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M26 42 Q50 10 74 42 Q62 36 50 37 Q38 36 26 42 Z" fill="#d0342c"/><rect x="24" y="38" width="52" height="9" rx="4.5" fill="#fff"/><circle cx="76" cy="16" r="7" fill="#fff"/></svg>
-      <svg class="cat-svg" viewBox="0 0 100 120"><path class="tail" d="M78 95 Q92 85 88 70" stroke="#e8b8c8" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="92" rx="30" ry="22" fill="#e8b8c8"/><ellipse cx="50" cy="98" rx="16" ry="13" fill="#fff5f9" opacity=".9"/><ellipse cx="38" cy="110" rx="8" ry="5" fill="#e8b8c8"/><ellipse cx="62" cy="110" rx="8" ry="5" fill="#e8b8c8"/><circle cx="50" cy="58" r="26" fill="#e8b8c8"/><path d="M28 42 L24 20 L44 34 Z" fill="#e8b8c8"/><path d="M72 42 L76 20 L56 34 Z" fill="#e8b8c8"/><path d="M30 38 L28 26 L40 34 Z" fill="#f8b6c6"/><path d="M70 38 L72 26 L60 34 Z" fill="#f8b6c6"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#fff5f9" opacity=".6"/><ellipse cx="41" cy="56" rx="4" ry="5" fill="#2f2433"/><ellipse cx="59" cy="56" rx="4" ry="5" fill="#2f2433"/><circle cx="42.5" cy="54" r="1.5" fill="#fff"/><circle cx="60.5" cy="54" r="1.5" fill="#fff"/><path d="M47 63 L53 63 L50 67 Z" fill="#e8788f"/><path d="M50 67 Q47 71 44 69 M50 67 Q53 71 56 69" stroke="#2f2433" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M26 42 Q50 10 74 42 Q62 36 50 37 Q38 36 26 42 Z" fill="#d0342c"/><rect x="24" y="38" width="52" height="9" rx="4.5" fill="#fff"/><circle cx="76" cy="16" r="7" fill="#fff"/></svg>
-    </div>
 
-    <h1>Новогоднее царство маркетологинь</h1>
-    
-    <svg class="santa" viewBox="0 0 120 130">
-      <g class="body-bob">
-        <ellipse cx="22" cy="112" rx="16" ry="14" fill="#c0392b"/><ellipse cx="22" cy="108" rx="15" ry="10" fill="#e74c3c"/>
-        <path d="M42 70 Q60 62 78 70 L82 118 Q60 124 38 118 Z" fill="#e74c3c"/><rect x="56" y="74" width="8" height="46" fill="#fff" opacity=".85"/>
-        <rect x="40" y="104" width="40" height="9" fill="#2c2c2c"/><rect x="56" y="103" width="8" height="11" fill="#e8c97a"/>
-        <circle cx="60" cy="46" r="22" fill="#f8d3b0"/><path d="M40 50 Q60 88 80 50 Q72 74 60 76 Q48 74 40 50Z" fill="#fff"/>
-        <circle cx="52" cy="42" r="2.5" fill="#3a2a20"/><circle cx="68" cy="42" r="2.5" fill="#3a2a20"/>
-        <circle cx="60" cy="50" r="3.5" fill="#e89a8a"/><circle cx="46" cy="50" r="3" fill="#f2a9a0" opacity=".7"/><circle cx="74" cy="50" r="3" fill="#f2a9a0" opacity=".7"/>
-        <path d="M38 36 Q60 8 84 38 Q72 30 60 32 Q48 30 38 36Z" fill="#c0392b"/><rect x="36" y="34" width="50" height="9" rx="4" fill="#fff"/><circle cx="86" cy="34" r="6" fill="#fff"/>
-        <path d="M42 72 Q32 84 34 96" stroke="#e74c3c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="34" cy="98" r="5" fill="#f8d3b0"/>
-        <g class="arm-wave"><path d="M78 72 Q92 60 96 46" stroke="#e74c3c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="97" cy="43" r="5.5" fill="#f8d3b0"/></g>
-      </g>
-    </svg>
-    <p>Отправляй пожелание себе и любимым коллегам.<br>Прочитаем <strong>25 декабря</strong> на Тайном Санте 🎅</p>
-  </header>
+<header>
+  <span class="eyebrow">Отдел маркетинга</span>
+  <h1>✨ Новогоднее царство маркетологинь ✨</h1>
+  <p class="subtitle">Общая стена пожеланий — пиши от себя или анонимно</p>
+  <div class="cats" id="cats"></div>
+</header>
 
-  <div class="grid two">
-    <section class="card">
-      <h2>💌 Капсула времени</h2><div class="sub">Пожелание самой себе на год вперёд. Откроется 20 декабря 2027.</div>
-      <span class="badge locked" id="capsuleBadge">🔒 Закрыто до 20.12.2027</span><div class="timer" id="capsuleTimer"></div>
-      <div id="capsuleForm"><label>Пожелание себе</label><textarea id="capWish" rows="3"></textarea><label>Личные цели</label><textarea id="capGoals" rows="2"></textarea><button class="btn" onclick="saveCapsule()">Запечатать 🔐</button><div class="msg" id="capMsg"></div></div>
-      <div id="capsuleSealed" style="display:none"><div class="wish-item" style="text-align:center">🔐 Твоя капсула запечатана. Откроется 20 декабря 2027 года.</div></div>
-      <div id="capsuleOpen" style="display:none"></div>
-    </section>
+<main>
+  <div class="card">
+    <h2>Оставить пожелание</h2>
+    <p class="lead">
+      Напиши пожелание коллегам — оно сразу появится на пробковой доске.
+      Имя можно не указывать: тогда стикер будет подписан <b>«Аноним»</b>.
+    </p>
 
-    <section class="card">
-      <h2>🎭 Анонимное пожелание</h2><div class="sub">Тайное поздравление коллеге. Открывается 25 декабря 2026.</div>
-      <span class="badge locked" id="anonBadge">🔒 Откроется 25.12.2026</span><div class="timer" id="anonTimer"></div>
-      <label>Кому</label><select id="anonTo"><option value="">— выбери —</option><option>Вика</option><option>Таня</option><option>Настя</option><option>Катя</option><option>Лада</option><option>Оля</option></select>
-      <textarea id="anonText" rows="3"></textarea><button class="btn" onclick="saveAnon()">Отправить 🕊️</button><div class="msg" id="anonMsg"></div>
-      <div id="anonSent" style="display:none"><div class="wish-item" style="text-align:center">🕊️ Пожелание улетело. Получательница увидит его 25 декабря 2026.</div></div>
-      <div id="anonOpen" style="display:none"></div>
-    </section>
+    <form id="wallForm" novalidate>
+      <label for="wallName">Твоё имя <span class="hint">(необязательно)</span></label>
+      <input type="text" id="wallName" maxlength="30" placeholder="Например, Оля — или оставь пустым">
+
+      <label for="wallText">Пожелание</label>
+      <textarea id="wallText" rows="3" maxlength="300"
+        placeholder="С Новым годом, маркетологини! Пусть…"></textarea>
+
+      <button class="btn" type="submit">📌 Прикрепить на доску</button>
+    </form>
   </div>
 
-  <section class="card" style="margin-top:28px">
-    <h3 style="font-size:1.3rem;margin:8px 0 4px">🌟 Общая стена пожеланий</h3><div class="sub">Публикуется сразу и видна всем коллегам на любом устройстве.</div>
-    <div style="height:1px;background:linear-gradient(90deg, transparent, rgba(217,107,143,.3), transparent);margin:8px 0 14px;"></div>
-    <label>От кого (необязательно)</label><input type="text" id="wallFrom" placeholder="Анонимная маркетологиня">
-    <label>Пожелание</label><textarea id="wallText" rows="2"></textarea>
-    <button class="btn" onclick="saveWall()">Прикрепить 📌</button><div class="msg" id="wallMsg"></div>
-    <div class="cork-board"><div class="sticker-wall" id="wallList"></div><div id="wallStatus"></div></div>
-  </section>
-  <footer style="text-align:center;margin-top:56px;font-size:.82rem;opacity:.55">Сделано с любовью для отдела маркетинга 🎄</footer>
-</div>
+  <div class="cork" id="corkBoard"></div>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // ВСТАВЬ СВОИ КЛЮЧИ СЮДА:
-  const SUPABASE_URL = "https://iwjrnygargtdjwyavyqy.supabase.co";
-  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3anJueWdhcmd0ZGp3eWF2eXF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTUyMjYsImV4cCI6MjExMjI5MTIyNn0.WLRp1Ngzbgd5dWZ8Lwk6XjJ2K8Re49YBWWaHd6zZ9uY"; // <-- ОБЯЗАТЕЛЬНО ВСТАВЬ КЛЮЧ!
+/* ================================================================
+   🔑🔑🔑  SUPABASE CONFIG — ВСТАВЬ СВОИ КЛЮЧИ ЗДЕСЬ  🔑🔑🔑
+   ================================================================
+   Взять тут: Supabase → Project Settings → API
+     • SUPABASE_URL  → "Project URL"
+     • SUPABASE_ANON → "anon public"
+   ================================================================ */
+const SUPABASE_URL  = 'https://iwjrnygargtdjwyavyqy.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3anJueWdhcmd0ZGp3eWF2eXF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTUyMjYsImV4cCI6MjExMjI5MTIyNn0.WLRp1Ngzbgd5dWZ8Lwk6XjJ2K8Re49YBWWaHd6zZ9uY';
+/* ================================================================
+   ⬆️⬆️⬆️  КОНЕЦ БЛОКА С КЛЮЧАМИ  ⬆️⬆️⬆️
+   ================================================================ */
 
-  const CAPSULE_OPEN = new Date('2027-12-20T00:00:00');
-  const ANON_OPEN = new Date('2026-12-25T00:00:00');
-  const $ = id => document.getElementById(id);
-  
-  const store = { 
-    get(k){ try{return JSON.parse(localStorage.getItem(k))}catch(e){return null} }, 
-    set(k,v){ localStorage.setItem(k, JSON.stringify(v)) } 
-  };
+(function () {
+  'use strict';
 
-  let supabase = null; 
-  let onlineWall = false;
-  
-  try { 
-    if (SUPABASE_URL.startsWith('https') && SUPABASE_KEY.length > 40) { 
-      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); 
-      onlineWall = true; 
-    } 
-  } catch(e){ console.log('Supabase не подключен:', e); }
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
-  function createSnow() {
-    const snowContainer = document.getElementById('snow');
-    for (let i = 0; i < 40; i++) {
-      const flake = document.createElement('div');
+  /* ---------- Утилиты ---------- */
+  const escapeHtml = (str) => String(str).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  function shake(el) {
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    setTimeout(() => el.classList.remove('shake'), 500);
+  }
+
+  function toast(message, type) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type ? ' ' + type : '');
+    el.textContent = message;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 320);
+    }, 3000);
+  }
+
+  /* ---------- Supabase-функции ---------- */
+  async function getWall() {
+    const { data, error } = await sb.from('wall_wishes')
+      .select('*').order('created_at', { ascending: false });
+    if (error) { console.error('[wall get]', error); return []; }
+    return data || [];
+  }
+  async function addWallWish(w) {
+    const { error } = await sb.from('wall_wishes').insert(w);
+    if (error) throw error;
+  }
+
+  /* =========================================================
+     СНЕЖИНКИ
+  ========================================================= */
+  (function initSnow() {
+    const box = document.getElementById('snow');
+    const glyphs = ['❄', '❅', '❆', '✻', '❉', '•'];
+    const total = window.innerWidth < 640 ? 42 : 78;
+    for (let i = 0; i < total; i++) {
+      const flake = document.createElement('span');
       flake.className = 'snowflake';
-      const symbols = ['❅', '❆', '❄', '•'];
-      flake.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
-      flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.fontSize = (Math.random() * 1.2 + 0.5) + 'rem';
-      flake.style.opacity = Math.random() * 0.6 + 0.3; 
-      const duration = Math.random() * 6 + 6; 
-      flake.style.animationDuration = duration + 's';
-      flake.style.animationDelay = -(Math.random() * duration) + 's';
-      flake.style.setProperty('--sway', (Math.random() * 30 - 15) + 'vw');
-      snowContainer.appendChild(flake);
+      flake.textContent = pick(glyphs);
+      flake.setAttribute('aria-hidden', 'true');
+      const size = 8 + Math.random() * 18;
+      flake.style.left = (Math.random() * 100) + 'vw';
+      flake.style.fontSize = size.toFixed(1) + 'px';
+      flake.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+      flake.style.animationDuration = (8 + Math.random() * 14).toFixed(1) + 's';
+      flake.style.animationDelay = (-Math.random() * 22).toFixed(1) + 's';
+      flake.style.setProperty('--drift', ((Math.random() * 200) - 100).toFixed(0) + 'px');
+      box.appendChild(flake);
     }
+  })();
+
+  /* =========================================================
+     КОТИКИ
+  ========================================================= */
+  function catSVG(fur, hat, hatShade) {
+    return `
+    <svg viewBox="0 -14 112 158" xmlns="http://www.w3.org/2000/svg">
+      <path d="M86 118 q24 -10 19 -34" stroke="${fur}" stroke-width="10"
+            fill="none" stroke-linecap="round"/>
+      <ellipse cx="56" cy="114" rx="31" ry="25" fill="${fur}"/>
+      <ellipse cx="46" cy="134" rx="11" ry="6.5" fill="${fur}"/>
+      <ellipse cx="66" cy="134" rx="11" ry="6.5" fill="${fur}"/>
+      <path d="M28 54 L33 20 L56 45 Z" fill="${fur}"/>
+      <path d="M84 54 L79 20 L56 45 Z" fill="${fur}"/>
+      <path d="M34 49 L37 31 L49 44 Z" fill="#f7b6b6"/>
+      <path d="M78 49 L75 31 L63 44 Z" fill="#f7b6b6"/>
+      <circle cx="56" cy="63" r="31" fill="${fur}"/>
+      <path d="M23 46 Q56 -13 89 46 Z" fill="${hat}"/>
+      <path d="M40 31 Q56 19 72 31" stroke="${hatShade}" stroke-width="3.4"
+            fill="none" opacity=".45" stroke-linecap="round"/>
+      <rect x="19" y="41" width="74" height="11" rx="5.5" fill="#ffffff"/>
+      <circle cx="56" cy="3" r="10" fill="#ffffff"/>
+      <ellipse cx="44" cy="61" rx="5.2" ry="6.2" fill="#2b2d42"/>
+      <ellipse cx="68" cy="61" rx="5.2" ry="6.2" fill="#2b2d42"/>
+      <circle cx="45.8" cy="58.8" r="1.9" fill="#fff"/>
+      <circle cx="69.8" cy="58.8" r="1.9" fill="#fff"/>
+      <path d="M53 71 L59 71 L56 76 Z" fill="#e07a8a"/>
+      <path d="M56 76 q-4.5 5 -8.5 1 M56 76 q4.5 5 8.5 1" stroke="#8a5a5a"
+            stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <circle cx="35" cy="71" r="5.4" fill="#f7a8b8" opacity=".55"/>
+      <circle cx="77" cy="71" r="5.4" fill="#f7a8b8" opacity=".55"/>
+      <path d="M24 64 h15 M24 71 h15 M88 64 h-15 M88 71 h-15"
+            stroke="#7a6a6a" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+      <path d="M33 88 q23 12 46 0 l-3 9 q-20 10 -40 0 Z" fill="${hat}" opacity=".9"/>
+    </svg>`;
   }
 
-  function renderTimer(el, target){ 
-    if(!el) return;
-    const diff = target - new Date(); 
-    if (diff <= 0){ el.innerHTML = '<span class="badge open">✨ Уже открыто!</span>'; return; } 
-    const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), m = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1000); 
-    el.innerHTML = `<div class="unit"><div class="num">${d}</div><div class="lbl">дней</div></div><div class="unit"><div class="num">${h}</div><div class="lbl">часов</div></div><div class="unit"><div class="num">${m}</div><div class="lbl">минут</div></div><div class="unit"><div class="num">${s}</div><div class="lbl">секунд</div></div>`; 
-  }
-  
-  function tick(){ 
-    renderTimer($('capsuleTimer'), CAPSULE_OPEN); 
-    renderTimer($('anonTimer'), ANON_OPEN); 
-    renderCapsule(); 
-    renderAnon(); 
-  }
-  
-  function showMsg(el, text, ok=true){ 
-    if(!el) return;
-    el.textContent = text; 
-    el.className = 'msg ' + (ok ? 'ok' : 'err'); 
-    setTimeout(()=>{ el.className = 'msg'; }, 4000); 
-  }
-  
-  function saveCapsule(){ 
-    const wish = $('capWish').value.trim(), goals = $('capGoals').value.trim(); 
-    if (!wish){ showMsg($('capMsg'), 'Напиши хоть пару слов 💭', false); return; } 
-    store.set('capsule', { wish, goals, createdAt: Date.now() }); 
-    showMsg($('capMsg'), 'Капсула запечатана! 🔐'); 
-    renderCapsule(); 
-  }
-  
-  function renderCapsule(){ 
-    if(!$('capsuleForm')) return;
-    const cap = store.get('capsule'), isOpen = new Date() >= CAPSULE_OPEN; 
-    if (!cap){ $('capsuleForm').style.display='block'; $('capsuleSealed').style.display='none'; $('capsuleOpen').style.display='none'; return; } 
-    if (isOpen){ $('capsuleForm').style.display='none'; $('capsuleSealed').style.display='none'; const box = $('capsuleOpen'); box.style.display='block'; box.innerHTML = `<div class="wish-item"><strong>💌 Твоё пожелание:</strong><br>${escapeHtml(cap.wish)}<br>${cap.goals ? `🎯 Цели: ${escapeHtml(cap.goals)}` : ''}</div>`; } 
-    else { $('capsuleForm').style.display='none'; $('capsuleSealed').style.display='block'; $('capsuleOpen').style.display='none'; } 
-  }
-  
-  function saveAnon(){ 
-    const to = $('anonTo').value, text = $('anonText').value.trim(); 
-    if (!to || !text){ showMsg($('anonMsg'), 'Заполни все поля!', false); return; } 
-    const list = store.get('anonWishes') || []; 
-    list.push({ to, text, createdAt: Date.now() }); 
-    store.set('anonWishes', list); 
-    showMsg($('anonMsg'), 'Отправлено анонимно 🕊️'); 
-    renderAnon(); 
-  }
-  
-  function renderAnon(){ 
-    if(!$('anonOpen')) return;
-    const isOpen = new Date() >= ANON_OPEN, list = (store.get('anonWishes') || []).filter(w => w.to); 
-    if (isOpen && list.length){ $('anonSent').style.display='none'; const box = $('anonOpen'); box.style.display='block'; const byTo = {}; list.forEach(w => { (byTo[w.to] = byTo[w.to] || []).push(w); }); box.innerHTML = Object.entries(byTo).map(([to, items]) => `<div class="wish-item"><strong>Для ${escapeHtml(to)}</strong><br>${items.map(w => escapeHtml(w.text)).join('<br><br>')}</div>`).join(''); } 
-    else if (list.length){ $('anonSent').style.display='block'; $('anonOpen').style.display='none'; } 
-    else { $('anonSent').style.display='none'; $('anonOpen').style.display='none'; } 
-  }
-  
-  async function saveWall(){ 
-    const from = $('wallFrom').value.trim() || 'Анонимная маркетологиня', text = $('wallText').value.trim(); 
-    if (!text){ showMsg($('wallMsg'), 'Напиши пожелание ✨', false); return; } 
-    
-    if (onlineWall){ 
-      const { error } = await supabase.from('wall').insert({ from_name: from, text }); 
-      if (error){ showMsg($('wallMsg'), 'Ошибка: ' + error.message, false); return; } 
-    } else { 
-      const list = store.get('wall') || []; list.push({ from, text, createdAt: Date.now() }); store.set('wall', list); 
-    } 
-    $('wallText').value = ''; $('wallFrom').value = ''; showMsg($('wallMsg'), 'Прикреплено! 📌'); await renderWall(); 
-  }
-  
-  async function renderWall(){ 
-    if(!$('wallList')) return;
-    let list = []; 
-    if (onlineWall){ 
-      const { data } = await supabase.from('wall').select('*').order('created_at', { ascending: false }); 
-      if (data) list = data.map(r => ({ from: r.from_name, text: r.text })); 
-    } else { 
-      list = (store.get('wall') || []).slice().reverse(); 
-    } 
-    const wall = $('wallList'); 
-    wall.innerHTML = list.length ? list.map((w) => `<div class="sticker" style="--rot:${(Math.random() * 6 - 3).toFixed(1)}deg">${escapeHtml(w.text)}<span class="from">— ${escapeHtml(w.from)}</span></div>`).join('') : '<div style="color:#fff;text-align:center;padding:20px">Пока пусто. Стань первой! 🌟</div>'; 
-    $('wallStatus').innerHTML = onlineWall ? '' : `<div style="font-size:.8rem;color:#fff;margin-top:10px">⚠️ Локальный режим (видно только вам)</div>`; 
-  }
-  
-  function escapeHtml(s){ 
-    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); 
+  (function initCats() {
+    const cats = [
+      { fur: '#f5b971', hat: '#e63946', shade: '#ffffff' },
+      { fur: '#b8c0cc', hat: '#2a9d8f', shade: '#ffffff' },
+      { fur: '#f7d9b0', hat: '#e63946', shade: '#ffffff' },
+      { fur: '#9aa5b8', hat: '#2a9d8f', shade: '#ffffff' },
+      { fur: '#f2a0a8', hat: '#e63946', shade: '#ffffff' },
+      { fur: '#a8dadc', hat: '#2a9d8f', shade: '#ffffff' },
+      { fur: '#e8a87c', hat: '#e63946', shade: '#ffffff' }
+    ];
+    const container = document.getElementById('cats');
+    cats.forEach((c, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'cat';
+      wrap.style.animationDelay = (i * 0.18).toFixed(2) + 's';
+      wrap.innerHTML = catSVG(c.fur, c.hat, c.shade);
+      container.appendChild(wrap);
+    });
+  })();
+
+  /* =========================================================
+     СТЕНА
+  ========================================================= */
+  const wallForm  = document.getElementById('wallForm');
+  const wallName  = document.getElementById('wallName');
+  const wallText  = document.getElementById('wallText');
+  const corkBoard = document.getElementById('corkBoard');
+
+  const STICKER_COLORS = ['#fff6b7', '#c9f2d0', '#cfe8ff', '#ffd6e0', '#e6d4ff', '#ffe0b2'];
+
+  async function renderWall(newId) {
+    const wishes = await getWall();
+    corkBoard.innerHTML = '';
+
+    if (!wishes.length) {
+      corkBoard.innerHTML =
+        '<p class="empty-note">Пока пусто — прикрепи первое пожелание! 📌</p>';
+      return;
+    }
+
+    wishes.forEach(w => {
+      const sticker = document.createElement('div');
+      sticker.className = 'sticker';
+      sticker.style.setProperty('--r', (w.rot || 0) + 'deg');
+      sticker.style.background = w.color || pick(STICKER_COLORS);
+      if (w.id === newId) sticker.style.animationDuration = '.5s';
+      sticker.innerHTML = `
+        <div class="pin"></div>
+        <div class="sticker-text">${escapeHtml(w.text)}</div>
+        <div class="sticker-name">— ${escapeHtml(w.name || 'Аноним')}</div>`;
+      corkBoard.appendChild(sticker);
+    });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    createSnow(); 
-    renderCapsule(); 
-    renderAnon(); 
-    renderWall(); 
-    tick();
-    if (onlineWall){ 
-      supabase.channel('wall-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wall' }, () => renderWall()).subscribe(); 
+  wallForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const text = wallText.value.trim();
+    if (text.length < 3) {
+      shake(wallText);
+      toast('Напиши пожелание — доска ждёт! 📌', 'warn');
+      wallText.focus();
+      return;
+    }
+
+    const wish = {
+      name: wallName.value.trim() || 'Аноним',
+      text,
+      color: pick(STICKER_COLORS),
+      rot: +(Math.random() * 8 - 4).toFixed(1)
+    };
+
+    const btn = wallForm.querySelector('button');
+    btn.disabled = true;
+    try {
+      await addWallWish(wish);
+      wallForm.reset();
+      await renderWall();
+      toast('Пожелание прикреплено на доску! 📌', 'ok');
+      if (window.innerWidth < 900) {
+        corkBoard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (err) {
+      console.error(err);
+      toast('Не удалось сохранить. Проверь интернет и ключи Supabase.', 'warn');
+    } finally {
+      btn.disabled = false;
     }
   });
-  setInterval(tick, 1000);
+
+  /* ---------- Старт ---------- */
+  renderWall();
+
+})();
 </script>
 </body>
 </html>
